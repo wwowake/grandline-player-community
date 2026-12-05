@@ -13,12 +13,24 @@ const dungeonOptions = {
   "地牢": ["一般", "困難"],
 };
 
+const statusNames = {
+  pending: "待審核",
+  approved: "進行中",
+  completed: "已完成",
+  rejected: "已拒絕",
+};
+
 export default function Home() {
   const [playerId, setPlayerId] = useState("");
   const [category, setCategory] = useState("一般副本");
   const [orderType, setOrderType] = useState("火焰");
   const [runs, setRuns] = useState("1");
   const [loading, setLoading] = useState(false);
+
+  const [trackingToken, setTrackingToken] = useState("");
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupResult, setLookupResult] = useState(null);
+  const [lookupError, setLookupError] = useState("");
 
   const options = dungeonOptions[category];
   const maxRuns = category === "地牢" ? 2 : 5;
@@ -39,7 +51,7 @@ export default function Home() {
 
     setLoading(true);
 
-    const trackingToken = crypto.randomUUID();
+    const newTrackingToken = crypto.randomUUID();
 
     const { error } = await supabase
       .from("orders")
@@ -48,7 +60,7 @@ export default function Home() {
         order_category: category,
         order_type: orderType,
         runs: Number(runs),
-        tracking_token: trackingToken,
+        tracking_token: newTrackingToken,
       });
 
     setLoading(false);
@@ -60,8 +72,9 @@ export default function Home() {
     }
 
     alert(
-      "訂單成功送出！目前狀態：待審核。\n\n你的專屬訂單查詢碼：\n" +
-      trackingToken +
+      "訂單成功送出！目前狀態：待審核。\n\n" +
+      "你的專屬訂單查詢碼：\n" +
+      newTrackingToken +
       "\n\n請保存這組查詢碼，之後查詢進度會用到。"
     );
 
@@ -69,6 +82,46 @@ export default function Home() {
     setCategory("一般副本");
     setOrderType("火焰");
     setRuns("1");
+  }
+
+  async function handleLookup(event) {
+    event.preventDefault();
+
+    setLookupResult(null);
+    setLookupError("");
+
+    if (!trackingToken.trim()) {
+      setLookupError("請輸入專屬查詢碼。");
+      return;
+    }
+
+    setLookupLoading(true);
+
+    try {
+      const response = await fetch("/api/orders/lookup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          trackingToken: trackingToken.trim(),
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        setLookupError(result.error || "查詢失敗，請稍後再試。");
+        return;
+      }
+
+      setLookupResult(result.order);
+    } catch (error) {
+      console.error(error);
+      setLookupError("目前無法查詢，請稍後再試。");
+    } finally {
+      setLookupLoading(false);
+    }
   }
 
   const inputStyle = {
@@ -80,6 +133,7 @@ export default function Home() {
     fontSize: "16px",
     background: "#ffffff",
     color: "#172033",
+    boxSizing: "border-box",
   };
 
   const labelStyle = {
@@ -87,6 +141,19 @@ export default function Home() {
     fontWeight: "bold",
     marginTop: "20px",
     color: "#24324a",
+  };
+
+  const buttonStyle = {
+    width: "100%",
+    marginTop: "28px",
+    padding: "15px",
+    border: "none",
+    borderRadius: "10px",
+    background: "#2458a6",
+    color: "#ffffff",
+    fontSize: "17px",
+    fontWeight: "bold",
+    cursor: "pointer",
   };
 
   return (
@@ -120,6 +187,10 @@ export default function Home() {
           border: "0",
           borderTop: "1px solid #e5e9f1",
         }} />
+
+        <h2 style={{ color: "#172b50", fontSize: "21px" }}>
+          玩家提交訂單
+        </h2>
 
         <form onSubmit={handleSubmit}>
           <label style={labelStyle}>
@@ -184,15 +255,8 @@ export default function Home() {
             type="submit"
             disabled={loading}
             style={{
-              width: "100%",
-              marginTop: "28px",
-              padding: "15px",
-              border: "none",
-              borderRadius: "10px",
+              ...buttonStyle,
               background: loading ? "#8993a5" : "#2458a6",
-              color: "#ffffff",
-              fontSize: "17px",
-              fontWeight: "bold",
               cursor: loading ? "not-allowed" : "pointer",
             }}
           >
@@ -207,6 +271,92 @@ export default function Home() {
           color: "#8993a5",
         }}>
           訂單送出後將進入待審核，請保存專屬查詢碼
+        </p>
+
+        <hr style={{
+          border: "0",
+          borderTop: "1px solid #e5e9f1",
+          margin: "30px 0",
+        }} />
+
+        <h2 style={{ color: "#172b50", fontSize: "21px" }}>
+          查詢訂單進度
+        </h2>
+
+        <form onSubmit={handleLookup}>
+          <label style={labelStyle}>
+            專屬訂單查詢碼
+            <input
+              style={inputStyle}
+              type="text"
+              value={trackingToken}
+              onChange={(e) => setTrackingToken(e.target.value)}
+              placeholder="請貼上送單後取得的查詢碼"
+              maxLength={36}
+            />
+          </label>
+
+          <button
+            type="submit"
+            disabled={lookupLoading}
+            style={{
+              ...buttonStyle,
+              background: lookupLoading ? "#8993a5" : "#16805d",
+              cursor: lookupLoading ? "not-allowed" : "pointer",
+            }}
+          >
+            {lookupLoading ? "查詢中..." : "查詢我的訂單"}
+          </button>
+        </form>
+
+        {lookupError && (
+          <p style={{
+            marginTop: "18px",
+            padding: "12px",
+            background: "#fff0f0",
+            color: "#b42318",
+            borderRadius: "10px",
+          }}>
+            {lookupError}
+          </p>
+        )}
+
+        {lookupResult && (
+          <div style={{
+            marginTop: "22px",
+            padding: "18px",
+            background: "#f4f6fb",
+            borderRadius: "12px",
+            color: "#24324a",
+          }}>
+            <h3 style={{ marginTop: 0, color: "#172b50" }}>
+              訂單查詢結果
+            </h3>
+
+            <p>玩家 ID：{lookupResult.player_id}</p>
+            <p>分類：{lookupResult.order_category}</p>
+            <p>項目：{lookupResult.order_type}</p>
+            <p>次數：{lookupResult.runs}</p>
+            <p>
+              狀態：
+              <strong>
+                {statusNames[lookupResult.status] || lookupResult.status}
+              </strong>
+            </p>
+            <p>
+              建立時間：
+              {new Date(lookupResult.created_at).toLocaleString("zh-TW")}
+            </p>
+          </div>
+        )}
+
+        <p style={{
+          marginTop: "25px",
+          textAlign: "center",
+          fontSize: "12px",
+          color: "#8993a5",
+        }}>
+          專屬查詢碼請妥善保管，不要分享給其他人
         </p>
       </div>
     </main>
