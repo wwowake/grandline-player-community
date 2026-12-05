@@ -34,31 +34,32 @@ export default function OrdersList() {
   }
 
   async function updateOrder(orderId, action) {
-    const isApprove = action === "approve";
+    const messages = {
+      approve: "確定要核准這筆訂單嗎？",
+      complete: "確定要將這筆訂單標記為已完成嗎？",
+      reject: "確定要拒絕這筆訂單嗎？",
+    };
 
-    const confirmed = window.confirm(
-      isApprove
-        ? "確定要核准這筆訂單嗎？"
-        : "確定要將這筆訂單標記為已完成嗎？"
-    );
-
-    if (!confirmed) return;
+    if (!window.confirm(messages[action])) return;
 
     setWorkingId(orderId);
     setMessage("");
     setError("");
 
     try {
-      const response = await fetch(
-        isApprove ? "/api/admin/approve" : "/api/admin/complete",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ orderId }),
-        }
-      );
+      const endpoints = {
+        approve: "/api/admin/approve",
+        complete: "/api/admin/complete",
+        reject: "/api/admin/reject",
+      };
+
+      const response = await fetch(endpoints[action], {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ orderId }),
+      });
 
       const result = await response.json();
 
@@ -66,10 +67,13 @@ export default function OrdersList() {
         throw new Error(result.error || "操作失敗");
       }
 
-      setMessage(
-        isApprove ? "訂單已核准！" : "訂單已完成！名額已釋放。"
-      );
+      const successMessages = {
+        approve: "訂單已核准！",
+        complete: "訂單已完成！名額已釋放。",
+        reject: "訂單已拒絕。",
+      };
 
+      setMessage(successMessages[action]);
       await loadOrders();
     } catch (err) {
       setError(err.message || "操作失敗");
@@ -85,6 +89,7 @@ export default function OrdersList() {
   const pending = orders.filter((o) => o.status === "pending").length;
   const active = orders.filter((o) => o.status === "approved").length;
   const completed = orders.filter((o) => o.status === "completed").length;
+  const rejected = orders.filter((o) => o.status === "rejected").length;
 
   return (
     <section>
@@ -97,6 +102,7 @@ export default function OrdersList() {
         <div>待審核：{pending}</div>
         <div>進行中：{active}</div>
         <div>已完成：{completed}</div>
+        <div>已拒絕：{rejected}</div>
         <div>剩餘名額：{Math.max(0, 3 - active)}</div>
       </div>
 
@@ -130,24 +136,44 @@ export default function OrdersList() {
           <p>建立時間：{new Date(order.created_at).toLocaleString("zh-TW")}</p>
 
           {order.status === "pending" && (
-            <button
-              onClick={() => updateOrder(order.id, "approve")}
-              disabled={workingId !== "" || active >= 3}
-              style={{
-                padding: "10px 16px",
-                marginTop: "8px",
-                borderRadius: "8px",
-                border: "none",
-                background: active >= 3 ? "#999" : "#2563eb",
-                color: "white"
-              }}
-            >
-              {workingId === order.id
-                ? "處理中..."
-                : active >= 3
-                ? "名額已滿"
-                : "核准訂單"}
-            </button>
+            <div style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "8px",
+              marginTop: "8px"
+            }}>
+              <button
+                onClick={() => updateOrder(order.id, "approve")}
+                disabled={workingId !== "" || active >= 3}
+                style={{
+                  padding: "10px 16px",
+                  borderRadius: "8px",
+                  border: "none",
+                  background: active >= 3 ? "#999" : "#2563eb",
+                  color: "white"
+                }}
+              >
+                {workingId === order.id
+                  ? "處理中..."
+                  : active >= 3
+                  ? "名額已滿"
+                  : "核准訂單"}
+              </button>
+
+              <button
+                onClick={() => updateOrder(order.id, "reject")}
+                disabled={workingId !== ""}
+                style={{
+                  padding: "10px 16px",
+                  borderRadius: "8px",
+                  border: "none",
+                  background: "#dc2626",
+                  color: "white"
+                }}
+              >
+                {workingId === order.id ? "處理中..." : "拒絕訂單"}
+              </button>
+            </div>
           )}
 
           {order.status === "approved" && (
