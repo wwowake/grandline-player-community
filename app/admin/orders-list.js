@@ -7,6 +7,8 @@ export default function OrdersList() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [approvingId, setApprovingId] = useState("");
 
   async function loadOrders() {
     setLoading(true);
@@ -28,6 +30,39 @@ export default function OrdersList() {
       setError(err.message || "讀取訂單失敗");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function approveOrder(orderId) {
+    if (!window.confirm("確定要核准這筆訂單嗎？")) {
+      return;
+    }
+
+    setApprovingId(orderId);
+    setMessage("");
+    setError("");
+
+    try {
+      const response = await fetch("/api/admin/approve", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ orderId }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "核准失敗");
+      }
+
+      setMessage("訂單已核准！");
+      await loadOrders();
+    } catch (err) {
+      setError(err.message || "核准失敗");
+    } finally {
+      setApprovingId("");
     }
   }
 
@@ -57,6 +92,7 @@ export default function OrdersList() {
         {loading ? "讀取中..." : "重新整理訂單"}
       </button>
 
+      {message && <p style={{ color: "green" }}>{message}</p>}
       {error && <p style={{ color: "red" }}>{error}</p>}
       {loading && <p>正在讀取訂單...</p>}
 
@@ -80,6 +116,27 @@ export default function OrdersList() {
           <p>次數：{order.runs ?? "未填"}</p>
           <p>狀態：{order.status}</p>
           <p>建立時間：{new Date(order.created_at).toLocaleString("zh-TW")}</p>
+
+          {order.status === "pending" && (
+            <button
+              onClick={() => approveOrder(order.id)}
+              disabled={approvingId !== "" || active >= 3}
+              style={{
+                padding: "10px 16px",
+                marginTop: "8px",
+                borderRadius: "8px",
+                border: "none",
+                background: active >= 3 ? "#999" : "#2563eb",
+                color: "white"
+              }}
+            >
+              {approvingId === order.id
+                ? "核准中..."
+                : active >= 3
+                ? "名額已滿"
+                : "核准訂單"}
+            </button>
+          )}
         </article>
       ))}
     </section>
