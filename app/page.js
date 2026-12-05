@@ -1,19 +1,12 @@
-
 "use client";
 
 import { useState } from "react";
+import { supabase } from "../lib/supabase";
 
 const dungeonOptions = {
   "一般副本": [
-    "火焰",
-    "冰凍",
-    "地震",
-    "燈光",
-    "暗",
-    "蜘蛛",
-    "岩漿",
-    "佛",
-    "沙子",
+    "火焰", "冰凍", "地震", "燈光", "暗",
+    "蜘蛛", "岩漿", "佛", "沙子",
   ],
   "高級副本": ["鳳凰", "糯米"],
   "地牢": ["一般", "困難"],
@@ -24,6 +17,7 @@ export default function Home() {
   const [category, setCategory] = useState("一般副本");
   const [orderType, setOrderType] = useState("火焰");
   const [runs, setRuns] = useState("1");
+  const [loading, setLoading] = useState(false);
 
   const options = dungeonOptions[category];
   const maxRuns = category === "地牢" ? 2 : 5;
@@ -34,7 +28,7 @@ export default function Home() {
     setRuns("1");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     if (!playerId.trim()) {
@@ -42,7 +36,30 @@ export default function Home() {
       return;
     }
 
-    alert("表單介面測試成功！目前尚未連接正式送單功能。");
+    setLoading(true);
+
+    const { error } = await supabase
+      .from("orders")
+      .insert({
+        player_id: playerId.trim(),
+        order_category: category,
+        order_type: orderType,
+        runs: Number(runs),
+      });
+
+    setLoading(false);
+
+    if (error) {
+      console.error(error);
+      alert("送單失敗，請稍後再試。");
+      return;
+    }
+
+    alert("訂單成功送出！目前狀態：待審核。");
+    setPlayerId("");
+    setCategory("一般副本");
+    setOrderType("火焰");
+    setRuns("1");
   }
 
   const inputStyle = {
@@ -64,31 +81,25 @@ export default function Home() {
   };
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        padding: "30px 16px",
-        background: "#f4f6fb",
-        fontFamily: "Arial, sans-serif",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: "520px",
-          margin: "0 auto",
-          background: "#ffffff",
-          padding: "25px",
-          borderRadius: "18px",
-          boxShadow: "0 5px 25px rgba(0,0,0,0.06)",
-        }}
-      >
-        <h1
-          style={{
-            textAlign: "center",
-            fontSize: "25px",
-            color: "#172b50",
-          }}
-        >
+    <main style={{
+      minHeight: "100vh",
+      padding: "30px 16px",
+      background: "#f4f6fb",
+      fontFamily: "Arial, sans-serif",
+    }}>
+      <div style={{
+        maxWidth: "520px",
+        margin: "0 auto",
+        background: "#ffffff",
+        padding: "25px",
+        borderRadius: "18px",
+        boxShadow: "0 5px 25px rgba(0,0,0,0.06)",
+      }}>
+        <h1 style={{
+          textAlign: "center",
+          fontSize: "25px",
+          color: "#172b50",
+        }}>
           GRAND LINE PLAYER COMMUNITY
         </h1>
 
@@ -96,7 +107,10 @@ export default function Home() {
           玩家副本接單系統
         </p>
 
-        <hr style={{ border: "0", borderTop: "1px solid #e5e9f1" }} />
+        <hr style={{
+          border: "0",
+          borderTop: "1px solid #e5e9f1",
+        }} />
 
         <form onSubmit={handleSubmit}>
           <label style={labelStyle}>
@@ -107,7 +121,8 @@ export default function Home() {
               value={playerId}
               onChange={(e) => setPlayerId(e.target.value)}
               placeholder="請輸入遊戲玩家 ID"
-              maxLength={50}
+              maxLength={100}
+              required
             />
           </label>
 
@@ -136,9 +151,6 @@ export default function Home() {
                   {option}
                 </option>
               ))}
-              {category === "地牢" && (
-                <option disabled>挑戰（尚未開放）</option>
-              )}
             </select>
           </label>
 
@@ -161,32 +173,31 @@ export default function Home() {
 
           <button
             type="submit"
+            disabled={loading}
             style={{
               width: "100%",
               marginTop: "28px",
               padding: "15px",
               border: "none",
               borderRadius: "10px",
-              background: "#2458a6",
+              background: loading ? "#8993a5" : "#2458a6",
               color: "#ffffff",
               fontSize: "17px",
               fontWeight: "bold",
-              cursor: "pointer",
+              cursor: loading ? "not-allowed" : "pointer",
             }}
           >
-            測試送單
+            {loading ? "送單中..." : "正式送出訂單"}
           </button>
         </form>
 
-        <p
-          style={{
-            marginTop: "20px",
-            textAlign: "center",
-            fontSize: "13px",
-            color: "#8993a5",
-          }}
-        >
-          送單功能尚在建置中
+        <p style={{
+          marginTop: "20px",
+          textAlign: "center",
+          fontSize: "13px",
+          color: "#8993a5",
+        }}>
+          訂單送出後將進入待審核
         </p>
       </div>
     </main>
