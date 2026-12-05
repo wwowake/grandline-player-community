@@ -1,9 +1,12 @@
-import { NextResponse } from "next/server";
 
-export function middleware(request) {
-  return NextResponse.next();
+import { updateSession } from "./lib/supabase/proxy";
+
+export async function middleware(request) {
+  return await updateSession(request);
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
 };
