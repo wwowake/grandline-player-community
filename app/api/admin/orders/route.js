@@ -51,7 +51,7 @@ export async function GET() {
 
     const { data, error: dbError } = await adminClient
       .from("orders")
-      .select("*")
+      .select("id,created_at,customer_name,contact_method,contact_value,game,service_type,description,preferred_time,status,player_id,order_category,order_type,runs")
       .order("created_at", { ascending: false });
 
     if (dbError) {
