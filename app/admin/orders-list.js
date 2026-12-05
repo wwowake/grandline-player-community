@@ -8,7 +8,7 @@ export default function OrdersList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [approvingId, setApprovingId] = useState("");
+  const [workingId, setWorkingId] = useState("");
 
   async function loadOrders() {
     setLoading(true);
@@ -33,36 +33,48 @@ export default function OrdersList() {
     }
   }
 
-  async function approveOrder(orderId) {
-    if (!window.confirm("確定要核准這筆訂單嗎？")) {
-      return;
-    }
+  async function updateOrder(orderId, action) {
+    const isApprove = action === "approve";
 
-    setApprovingId(orderId);
+    const confirmed = window.confirm(
+      isApprove
+        ? "確定要核准這筆訂單嗎？"
+        : "確定要將這筆訂單標記為已完成嗎？"
+    );
+
+    if (!confirmed) return;
+
+    setWorkingId(orderId);
     setMessage("");
     setError("");
 
     try {
-      const response = await fetch("/api/admin/approve", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ orderId }),
-      });
+      const response = await fetch(
+        isApprove ? "/api/admin/approve" : "/api/admin/complete",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ orderId }),
+        }
+      );
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || "核准失敗");
+        throw new Error(result.error || "操作失敗");
       }
 
-      setMessage("訂單已核准！");
+      setMessage(
+        isApprove ? "訂單已核准！" : "訂單已完成！名額已釋放。"
+      );
+
       await loadOrders();
     } catch (err) {
-      setError(err.message || "核准失敗");
+      setError(err.message || "操作失敗");
     } finally {
-      setApprovingId("");
+      setWorkingId("");
     }
   }
 
@@ -119,8 +131,8 @@ export default function OrdersList() {
 
           {order.status === "pending" && (
             <button
-              onClick={() => approveOrder(order.id)}
-              disabled={approvingId !== "" || active >= 3}
+              onClick={() => updateOrder(order.id, "approve")}
+              disabled={workingId !== "" || active >= 3}
               style={{
                 padding: "10px 16px",
                 marginTop: "8px",
@@ -130,11 +142,28 @@ export default function OrdersList() {
                 color: "white"
               }}
             >
-              {approvingId === order.id
-                ? "核准中..."
+              {workingId === order.id
+                ? "處理中..."
                 : active >= 3
                 ? "名額已滿"
                 : "核准訂單"}
+            </button>
+          )}
+
+          {order.status === "approved" && (
+            <button
+              onClick={() => updateOrder(order.id, "complete")}
+              disabled={workingId !== ""}
+              style={{
+                padding: "10px 16px",
+                marginTop: "8px",
+                borderRadius: "8px",
+                border: "none",
+                background: "#16a34a",
+                color: "white"
+              }}
+            >
+              {workingId === order.id ? "處理中..." : "完成訂單"}
             </button>
           )}
         </article>
