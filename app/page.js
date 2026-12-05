@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -38,6 +39,8 @@ export default function Home() {
 
     setLoading(true);
 
+    const trackingToken = crypto.randomUUID();
+
     const { error } = await supabase
       .from("orders")
       .insert({
@@ -45,6 +48,7 @@ export default function Home() {
         order_category: category,
         order_type: orderType,
         runs: Number(runs),
+        tracking_token: trackingToken,
       });
 
     setLoading(false);
@@ -55,7 +59,12 @@ export default function Home() {
       return;
     }
 
-    alert("訂單成功送出！目前狀態：待審核。");
+    alert(
+      "訂單成功送出！目前狀態：待審核。\n\n你的專屬訂單查詢碼：\n" +
+      trackingToken +
+      "\n\n請保存這組查詢碼，之後查詢進度會用到。"
+    );
+
     setPlayerId("");
     setCategory("一般副本");
     setOrderType("火焰");
@@ -197,7 +206,7 @@ export default function Home() {
           fontSize: "13px",
           color: "#8993a5",
         }}>
-          訂單送出後將進入待審核
+          訂單送出後將進入待審核，請保存專屬查詢碼
         </p>
       </div>
     </main>
