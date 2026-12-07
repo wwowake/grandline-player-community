@@ -26,12 +26,10 @@ function getFee(category, type, runs) {
   }
 
   if (category === "高級副本") {
-    if (count === 1)
+    if (count === 1) {
       return { text: "玩家自行負擔門票，代打免費", color: "#42e69a" };
-    return {
-      text: `紅果 × ${count - 1}`,
-      color: "#ff6262",
-    };
+    }
+    return { text: `紅果 × ${count - 1}`, color: "#ff6262" };
   }
 
   if (category === "地牢" && type === "一般") {
@@ -62,7 +60,9 @@ export default function Home() {
   const [lookupResult, setLookupResult] = useState(null);
   const [lookupError, setLookupError] = useState("");
 
-  const maxRuns = category === "高級副本" ? 4 : category === "地牢" ? 2 : 5;
+  const maxRuns =
+    category === "高級副本" ? 4 : category === "地牢" ? 2 : 5;
+
   const fee = getFee(category, orderType, runs);
 
   function changeCategory(value) {
@@ -190,7 +190,7 @@ export default function Home() {
         minHeight: "100vh",
         padding: "18px 12px 35px",
         backgroundImage:
-          "linear-gradient(rgba(2,10,9,0.78), rgba(2,10,9,0.9)), url('/F8CA1BAD-66C0-48C4-9824-55F571C49A84.png')",
+          "linear-gradient(rgba(2,10,9,0.25), rgba(2,10,9,0.45)), url('/F8CA1BAD-66C0-48C4-9824-55F571C49A84.png')",
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundAttachment: "fixed",
@@ -224,7 +224,13 @@ export default function Home() {
           }}
         >
           <header style={{ textAlign: "center" }}>
-            <div style={{ fontSize: "12px", color: "#70eeb0", letterSpacing: "4px" }}>
+            <div
+              style={{
+                fontSize: "12px",
+                color: "#70eeb0",
+                letterSpacing: "4px",
+              }}
+            >
               GRAND LINE
             </div>
 
@@ -431,7 +437,9 @@ export default function Home() {
 
           {lookupResult && (
             <div style={panelStyle}>
-              <h3 style={{ color: "#8bffc2", marginTop: 0 }}>訂單查詢結果</h3>
+              <h3 style={{ color: "#8bffc2", marginTop: 0 }}>
+                訂單查詢結果
+              </h3>
 
               <p>玩家 ID：{lookupResult.player_id}</p>
               <p>分類：{lookupResult.order_category}</p>
