@@ -38,20 +38,33 @@ export default async function AdminPage() {
   return (
     <main
       style={{
+        position: "relative",
+        isolation: "isolate",
         minHeight: "100vh",
         padding: "30px 16px",
         color: "#f5f0ff",
         backgroundColor: "#09091b",
-        backgroundImage:
-          "linear-gradient(rgba(5, 5, 20, 0.38), rgba(5, 5, 20, 0.68)), url('/75761CA3-0D25-4418-A60B-C7451739EC02.png')",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-        backgroundAttachment: "fixed",
       }}
     >
       <div
+        aria-hidden="true"
         style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 0,
+          pointerEvents: "none",
+          backgroundImage:
+            "linear-gradient(rgba(5, 5, 20, 0.30), rgba(5, 5, 20, 0.55)), url('/75761CA3-0D25-4418-A60B-C7451739EC02.png')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      />
+
+      <div
+        style={{
+          position: "relative",
+          zIndex: 1,
           maxWidth: "900px",
           margin: "0 auto",
         }}
