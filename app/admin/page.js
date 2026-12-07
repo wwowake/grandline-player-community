@@ -20,13 +20,15 @@ export default async function AdminPage() {
 
   if (!adminEmail || userEmail !== adminEmail) {
     return (
-      <main style={{
-        padding: "40px",
-        textAlign: "center",
-        color: "white",
-        minHeight: "100vh",
-        background: "#09091b"
-      }}>
+      <main
+        style={{
+          padding: "40px",
+          textAlign: "center",
+          color: "white",
+          minHeight: "100vh",
+          background: "#09091b",
+        }}
+      >
         <h1>沒有管理員權限</h1>
         <p>這個 Google 帳號尚未獲得管理員授權。</p>
       </main>
@@ -41,17 +43,19 @@ export default async function AdminPage() {
         color: "#f5f0ff",
         backgroundColor: "#09091b",
         backgroundImage:
-          "linear-gradient(rgba(5, 5, 20, 0.38), rgba(5, 5, 20, 0.68)), url('/admin-background.jpg')",
+          "linear-gradient(rgba(5, 5, 20, 0.38), rgba(5, 5, 20, 0.68)), url('/75761CA3-0D25-4418-A60B-C7451739EC02.png')",
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
-        backgroundAttachment: "fixed"
+        backgroundAttachment: "fixed",
       }}
     >
-      <div style={{
-        maxWidth: "900px",
-        margin: "0 auto"
-      }}>
+      <div
+        style={{
+          maxWidth: "900px",
+          margin: "0 auto",
+        }}
+      >
         <h1>管理員控制台</h1>
         <p>GRAND LINE PLAYER COMMUNITY</p>
         <p>管理員登入成功。</p>
