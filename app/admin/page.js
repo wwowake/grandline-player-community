@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
 import OrdersList from "./orders-list";
+import ServiceControl from "./service-control";
 
 export default async function AdminPage() {
   const supabase = await createClient();
@@ -72,6 +73,8 @@ export default async function AdminPage() {
         <h1>管理員控制台</h1>
         <p>GRAND LINE PLAYER COMMUNITY</p>
         <p>管理員登入成功。</p>
+
+        <ServiceControl />
 
         <h2>訂單管理</h2>
         <OrdersList />
