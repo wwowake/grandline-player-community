@@ -177,7 +177,12 @@ export default function Home() {
       setNewTrackingToken(token);
       setTrackingToken(token);
 
-      alert("訂單成功送出！目前狀態：待審核。\n\n請在頁面上保存你的專屬訂單查詢碼。");
+      alert(
+        "訂單成功送出！目前狀態：待審核。\n\n" +
+        "你的專屬訂單查詢碼：\n\n" +
+        token +
+        "\n\n請保存這組查詢碼，之後可用來查詢訂單。"
+      );
 
       setPlayerId("");
       setCategory("一般副本");
