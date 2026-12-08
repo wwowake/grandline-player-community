@@ -224,11 +224,11 @@ export default function Home() {
   const inputStyle = {
     width: "100%",
     padding: "13px",
-    border: "1px solid #8064ad",
+    border: "1px solid #36d98b",
     borderRadius: "10px",
     marginTop: "8px",
     fontSize: "16px",
-    background: "#17132b",
+    background: "#071b16",
     color: "#ffffff",
     boxSizing: "border-box",
   };
@@ -237,22 +237,23 @@ export default function Home() {
     display: "block",
     fontWeight: "bold",
     marginTop: "19px",
-    color: "#e5d6ff",
+    color: "#c9ffe3",
   };
 
   const panelStyle = {
-    background: "rgba(12, 8, 30, 0.82)",
-    border: "1px solid rgba(190, 150, 255, 0.55)",
+    background: "rgba(4, 24, 17, 0.84)",
+    border: "1px solid rgba(70, 220, 145, 0.62)",
     borderRadius: "15px",
     padding: "18px",
     marginTop: "20px",
+    boxShadow: "0 0 14px rgba(30, 220, 130, 0.08)",
   };
 
   const pageStyle = {
     minHeight: "100vh",
     padding: "22px 14px 40px",
     backgroundImage:
-      `linear-gradient(rgba(10, 5, 25, 0.25), rgba(10, 5, 25, 0.55)), ${
+      `linear-gradient(rgba(3, 18, 12, 0.12), rgba(3, 18, 12, 0.38)), ${
         service?.isPaused ? pausedBackground : normalBackground
       }`,
     backgroundSize: "cover",
@@ -266,7 +267,7 @@ export default function Home() {
     return (
       <main style={pageStyle}>
         <div style={{ ...panelStyle, maxWidth: "540px", margin: "100px auto" }}>
-          <h1 style={{ color: "#e1c5ff" }}>GRAND LINE PLAYER COMMUNITY</h1>
+          <h1 style={{ color: "#a8ffd0" }}>GRAND LINE PLAYER COMMUNITY</h1>
           <p>正在確認全站服務狀態，請稍候……</p>
         </div>
       </main>
@@ -277,7 +278,7 @@ export default function Home() {
     return (
       <main style={pageStyle}>
         <div style={{ ...panelStyle, maxWidth: "540px", margin: "70px auto" }}>
-          <h1 style={{ color: "#e1c5ff" }}>系統暫時無法連線</h1>
+          <h1 style={{ color: "#a8ffd0" }}>系統暫時無法連線</h1>
           <p>目前無法確認服務狀態，暫時不開放新訂單。</p>
           <p style={{ color: "#ff9aaa" }}>{serviceError}</p>
           <button
@@ -395,11 +396,12 @@ export default function Home() {
           style={{
             textAlign: "center",
             fontSize: "12px",
-            color: "#ffaaaa",
+            color: "#a8ffd0",
             padding: "8px",
-            background: "rgba(35,10,30,0.82)",
-            border: "1px solid #a83e70",
+            background: "rgba(4, 35, 23, 0.88)",
+            border: "1px solid #36d98b",
             borderRadius: "8px",
+            boxShadow: "0 0 12px rgba(54, 217, 139, 0.12)",
           }}
         >
           網站公告｜送單前請先閱讀最新水果規則及確認同意。
@@ -408,29 +410,29 @@ export default function Home() {
         <div
           style={{
             ...panelStyle,
-            background: "rgba(12, 8, 30, 0.86)",
-            border: "1px solid rgba(190,150,255,.55)",
+            background: "rgba(4, 24, 17, 0.86)",
+            border: "1px solid rgba(70,220,145,.62)",
             borderRadius: "20px",
             padding: "22px",
           }}
         >
           <header style={{ textAlign: "center" }}>
-            <div style={{ fontSize: "12px", color: "#d6adff", letterSpacing: "4px" }}>
+            <div style={{ fontSize: "12px", color: "#79efb0", letterSpacing: "4px" }}>
               GRAND LINE
             </div>
 
-            <h1 style={{ fontSize: "25px", color: "#e1c5ff", margin: "8px 0" }}>
+            <h1 style={{ fontSize: "25px", color: "#a8ffd0", margin: "8px 0" }}>
               GRAND LINE PLAYER COMMUNITY
             </h1>
 
-            <p style={{ color: "#d0c1e5", fontSize: "14px" }}>
+            <p style={{ color: "#b5e8ce", fontSize: "14px" }}>
               玩家副本接單系統
             </p>
           </header>
 
-          <hr style={{ borderColor: "#8064ad", margin: "20px 0" }} />
+          <hr style={{ borderColor: "#36d98b", margin: "20px 0" }} />
 
-          <h2 style={{ color: "#e1c5ff", fontSize: "21px" }}>
+          <h2 style={{ color: "#a8ffd0", fontSize: "21px" }}>
             玩家提交訂單
           </h2>
 
@@ -479,7 +481,7 @@ export default function Home() {
             </select>
 
             <div style={panelStyle}>
-              <div style={{ color: "#e5d2ff", fontWeight: "bold" }}>
+              <div style={{ color: "#c9ffe3", fontWeight: "bold" }}>
                 本次訂單水果費用
               </div>
               <div
@@ -498,9 +500,10 @@ export default function Home() {
               style={{
                 marginTop: "22px",
                 padding: "14px",
-                border: "1px solid #ff617b",
+                border: "1px solid #36d98b",
                 borderRadius: "10px",
-                background: "rgba(65, 12, 35, 0.5)",
+                background: "rgba(8, 55, 34, 0.58)",
+                boxShadow: "0 0 12px rgba(54, 217, 139, 0.08)",
               }}
             >
               <div style={{ color: "#ff8298", fontWeight: "bold", fontSize: "18px", textAlign: "center" }}>
@@ -522,7 +525,7 @@ export default function Home() {
                   type="checkbox"
                   checked={acceptedRules}
                   onChange={(e) => setAcceptedRules(e.target.checked)}
-                  style={{ width: "19px", height: "19px" }}
+                  style={{ width: "19px", height: "19px", accentColor: "#36d98b" }}
                 />
                 我已閱讀並同意以上水果規則
               </label>
@@ -535,26 +538,27 @@ export default function Home() {
                 width: "100%",
                 marginTop: "22px",
                 padding: "15px",
-                border: "none",
+                border: "1px solid #69e6a5",
                 borderRadius: "10px",
-                background: loading || !acceptedRules ? "#52645c" : "#8b4bd6",
+                background: loading || !acceptedRules ? "#52645c" : "#159b60",
                 color: "#ffffff",
                 fontSize: "17px",
                 fontWeight: "bold",
                 cursor: loading || !acceptedRules ? "not-allowed" : "pointer",
+                boxShadow: loading || !acceptedRules ? "none" : "0 0 16px rgba(54, 217, 139, 0.22)",
               }}
             >
               {loading ? "送出中..." : "正式送出訂單"}
             </button>
           </form>
 
-          <p style={{ color: "#c9bddb", fontSize: "12px", lineHeight: "1.7", marginTop: "13px" }}>
+          <p style={{ color: "#b5dfc8", fontSize: "12px", lineHeight: "1.7", marginTop: "13px" }}>
             訂單送出後將進入待審核，請保存專屬查詢碼。
           </p>
 
-          <hr style={{ borderColor: "#8064ad", margin: "24px 0" }} />
+          <hr style={{ borderColor: "#36d98b", margin: "24px 0" }} />
 
-          <h2 style={{ color: "#e1c5ff", fontSize: "20px" }}>
+          <h2 style={{ color: "#a8ffd0", fontSize: "20px" }}>
             訂單進度查詢
           </h2>
 
@@ -574,12 +578,13 @@ export default function Home() {
                 width: "100%",
                 marginTop: "15px",
                 padding: "13px",
-                border: "1px solid #c49aff",
+                border: "1px solid #69e6a5",
                 borderRadius: "10px",
-                background: "#39205b",
-                color: "#ead7ff",
+                background: "#0b593c",
+                color: "#d4ffe7",
                 fontSize: "16px",
                 fontWeight: "bold",
+                cursor: lookupLoading ? "not-allowed" : "pointer",
               }}
             >
               {lookupLoading ? "查詢中..." : "查詢訂單"}
@@ -594,7 +599,7 @@ export default function Home() {
 
           {lookupResult && (
             <div style={panelStyle}>
-              <h3 style={{ color: "#e1c5ff", marginTop: 0 }}>
+              <h3 style={{ color: "#a8ffd0", marginTop: 0 }}>
                 訂單查詢結果
               </h3>
               <p>玩家 ID：{lookupResult.player_id}</p>
@@ -611,7 +616,7 @@ export default function Home() {
             </div>
           )}
 
-          <p style={{ color: "#c9bddb", fontSize: "12px", textAlign: "center", marginTop: "25px" }}>
+          <p style={{ color: "#b5dfc8", fontSize: "12px", textAlign: "center", marginTop: "25px" }}>
             請妥善保管你的專屬查詢碼，不要分享給其他人。
           </p>
         </div>
