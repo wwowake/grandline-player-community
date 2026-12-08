@@ -16,7 +16,10 @@ const statusNames = {
   rejected: "已拒絕",
 };
 
-const backgroundImage =
+const normalBackground =
+  "url('/F8CA1BAD-66C0-48C4-9824-55F571C49A84.png')";
+
+const pausedBackground =
   "url('/34094327-6283-4BE8-81E1-F71A5E676B78.png')";
 
 function formatTaiwanTime(value) {
@@ -165,7 +168,7 @@ export default function Home() {
       }
 
       alert(
-        "訂單成功送出！目前狀態：待審核。\\n\\n請保存你的專屬訂單查詢碼。"
+        "訂單成功送出！目前狀態：待審核。\n\n請保存你的專屬訂單查詢碼。"
       );
 
       setPlayerId("");
@@ -249,7 +252,9 @@ export default function Home() {
     minHeight: "100vh",
     padding: "22px 14px 40px",
     backgroundImage:
-      `linear-gradient(rgba(10, 5, 25, 0.25), rgba(10, 5, 25, 0.55)), ${backgroundImage}`,
+      `linear-gradient(rgba(10, 5, 25, 0.25), rgba(10, 5, 25, 0.55)), ${
+        service?.isPaused ? pausedBackground : normalBackground
+      }`,
     backgroundSize: "cover",
     backgroundPosition: "center",
     backgroundAttachment: "fixed",
@@ -257,7 +262,6 @@ export default function Home() {
     color: "#ffffff",
   };
 
-  // 尚在讀取服務狀態時，不顯示送單頁面
   if (serviceLoading) {
     return (
       <main style={pageStyle}>
@@ -269,7 +273,6 @@ export default function Home() {
     );
   }
 
-  // 無法確認服務狀態時，採取保守方式，不開放送單
   if (serviceError || !service) {
     return (
       <main style={pageStyle}>
@@ -288,83 +291,69 @@ export default function Home() {
     );
   }
 
-  // 維護模式：整個客戶端只顯示維護公告
   if (service.isPaused) {
     return (
-      <main style={pageStyle}>
+      <main
+        style={{
+          ...pageStyle,
+          backgroundImage:
+            `linear-gradient(rgba(255,255,255,0.12), rgba(255,255,255,0.12)), ${pausedBackground}`,
+          color: "#333333",
+        }}
+      >
         <div style={{ maxWidth: "540px", margin: "65px auto" }}>
-          <div
-            style={{
-              textAlign: "center",
-              fontSize: "12px",
-              letterSpacing: "4px",
-              color: "#e5d2ff",
-            }}
-          >
-            GRAND LINE PLAYER COMMUNITY
-          </div>
-
           <section
             style={{
-              ...panelStyle,
-              marginTop: "25px",
+              background: "rgba(255,255,255,0.88)",
+              border: "1px solid rgba(255,255,255,0.9)",
+              borderRadius: "18px",
               padding: "25px 20px",
               textAlign: "center",
-              boxShadow: "0 0 35px rgba(150, 90, 255, 0.25)",
+              boxShadow: "0 8px 30px rgba(0,0,0,0.12)",
             }}
           >
-            <div style={{ fontSize: "48px", marginBottom: "12px" }}>
-              🌙
-            </div>
-
-            <h1
-              style={{
-                color: "#ead4ff",
-                fontSize: "27px",
-                textShadow: "0 0 15px rgba(190,130,255,.5)",
-              }}
-            >
+            <h1 style={{ color: "#333333", fontSize: "27px" }}>
               暫停服務中
             </h1>
 
             <div
               style={{
-                border: "1px solid #ff617b",
-                background: "rgba(120, 15, 45, 0.35)",
-                color: "#ff9bad",
+                background: "rgba(255,230,230,0.9)",
+                color: "#b4233d",
                 padding: "14px",
                 borderRadius: "10px",
                 fontWeight: "bold",
                 margin: "20px 0",
               }}
             >
-              ● 目前暫停接受新訂單
+              目前暫停接受新訂單
             </div>
 
-            <h2 style={{ color: "#e5d2ff", fontSize: "19px" }}>
+            <h2 style={{ color: "#444444", fontSize: "19px" }}>
               維護公告
             </h2>
 
             <div
               style={{
-                background: "rgba(15, 10, 35, 0.7)",
-                border: "1px solid #8064ad",
+                background: "rgba(255,255,255,0.88)",
+                border: "1px solid #dddddd",
                 borderRadius: "10px",
                 padding: "16px",
                 lineHeight: "1.8",
                 overflowWrap: "anywhere",
+                color: "#333333",
               }}
             >
               {service.reason || "系統維護中，暫停接受新訂單。"}
             </div>
 
-            <h2 style={{ color: "#e5d2ff", fontSize: "18px", marginTop: "25px" }}>
+            <h2 style={{ color: "#444444", fontSize: "18px", marginTop: "25px" }}>
               預計恢復時間
             </h2>
 
             <p
               style={{
-                color: "#d6adff",
+                color: "#555555",
                 fontSize: "19px",
                 fontWeight: "bold",
                 lineHeight: "1.7",
@@ -375,7 +364,7 @@ export default function Home() {
                 : "尚未設定，請等待管理員公告"}
             </p>
 
-            <p style={{ color: "#c9bddb", fontSize: "13px", lineHeight: "1.8" }}>
+            <p style={{ color: "#555555", fontSize: "13px", lineHeight: "1.8" }}>
               目前網站暫停服務，訂單提交及查詢入口暫時關閉。
               服務恢復後即可重新使用，感謝你的耐心等候。
             </p>
@@ -384,8 +373,8 @@ export default function Home() {
               style={{
                 marginTop: "25px",
                 padding: "12px",
-                borderTop: "1px solid rgba(190,150,255,.35)",
-                color: "#bca8d7",
+                borderTop: "1px solid #dddddd",
+                color: "#777777",
                 fontSize: "12px",
               }}
             >
@@ -400,12 +389,7 @@ export default function Home() {
   }
 
   return (
-    <main
-      style={{
-        ...pageStyle,
-        paddingTop: "18px",
-      }}
-    >
+    <main style={{ ...pageStyle, paddingTop: "18px" }}>
       <div style={{ maxWidth: "540px", margin: "0 auto" }}>
         <div
           style={{
