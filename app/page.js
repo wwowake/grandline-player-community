@@ -83,6 +83,9 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
 
   const [trackingToken, setTrackingToken] = useState("");
+  const [newTrackingToken, setNewTrackingToken] = useState("");
+  const [copyMessage, setCopyMessage] = useState("");
+
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupResult, setLookupResult] = useState(null);
   const [lookupError, setLookupError] = useState("");
@@ -142,6 +145,10 @@ export default function Home() {
     }
 
     setLoading(true);
+    setNewTrackingToken("");
+    setCopyMessage("");
+
+    const token = crypto.randomUUID();
 
     try {
       const response = await fetch("/api/orders", {
@@ -152,7 +159,7 @@ export default function Home() {
           orderCategory: category,
           orderType,
           runs: Number(runs),
-          trackingToken: crypto.randomUUID(),
+          trackingToken: token,
         }),
       });
 
@@ -167,9 +174,10 @@ export default function Home() {
         return;
       }
 
-      alert(
-        "訂單成功送出！目前狀態：待審核。\n\n請保存你的專屬訂單查詢碼。"
-      );
+      setNewTrackingToken(token);
+      setTrackingToken(token);
+
+      alert("訂單成功送出！目前狀態：待審核。\n\n請在頁面上保存你的專屬訂單查詢碼。");
 
       setPlayerId("");
       setCategory("一般副本");
@@ -181,6 +189,15 @@ export default function Home() {
       alert("目前無法送出訂單，請稍後再試。");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function copyTrackingToken() {
+    try {
+      await navigator.clipboard.writeText(newTrackingToken);
+      setCopyMessage("查詢碼已複製！");
+    } catch (error) {
+      setCopyMessage("複製失敗，請長按查詢碼自行複製。");
     }
   }
 
@@ -551,6 +568,70 @@ export default function Home() {
               {loading ? "送出中..." : "正式送出訂單"}
             </button>
           </form>
+
+          {newTrackingToken && (
+            <div
+              style={{
+                marginTop: "20px",
+                padding: "18px",
+                background: "rgba(8, 55, 34, 0.75)",
+                border: "1px solid #36d98b",
+                borderRadius: "12px",
+                textAlign: "center",
+              }}
+            >
+              <h3 style={{ color: "#a8ffd0", marginTop: 0 }}>
+                訂單已成功送出！
+              </h3>
+
+              <p style={{ color: "#ffffff", fontSize: "14px" }}>
+                請保存以下專屬查詢碼：
+              </p>
+
+              <div
+                style={{
+                  padding: "12px",
+                  background: "#071b16",
+                  border: "1px solid #69e6a5",
+                  borderRadius: "8px",
+                  color: "#a8ffd0",
+                  fontSize: "13px",
+                  overflowWrap: "anywhere",
+                  userSelect: "all",
+                }}
+              >
+                {newTrackingToken}
+              </div>
+
+              <button
+                type="button"
+                onClick={copyTrackingToken}
+                style={{
+                  width: "100%",
+                  marginTop: "12px",
+                  padding: "12px",
+                  border: "1px solid #69e6a5",
+                  borderRadius: "8px",
+                  background: "#159b60",
+                  color: "#ffffff",
+                  fontWeight: "bold",
+                  fontSize: "15px",
+                }}
+              >
+                複製查詢碼
+              </button>
+
+              {copyMessage && (
+                <p style={{ color: "#a8ffd0", fontSize: "13px" }}>
+                  {copyMessage}
+                </p>
+              )}
+
+              <p style={{ color: "#ffdf8a", fontSize: "12px", lineHeight: "1.6" }}>
+                請妥善保存查詢碼，不要分享給其他人。
+              </p>
+            </div>
+          )}
 
           <p style={{ color: "#b5dfc8", fontSize: "12px", lineHeight: "1.7", marginTop: "13px" }}>
             訂單送出後將進入待審核，請保存專屬查詢碼。
