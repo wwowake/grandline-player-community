@@ -1,7 +1,7 @@
+
 "use client";
 
-import { useState } from "react";
-import { supabase } from "../lib/supabase/index";
+import { useEffect, useState } from "react";
 
 const dungeonOptions = {
   一般副本: ["火焰", "冰凍", "地震", "燈光", "暗", "蜘蛛", "岩漿", "佛", "沙子"],
@@ -16,6 +16,23 @@ const statusNames = {
   rejected: "已拒絕",
 };
 
+const backgroundImage =
+  "url('/34094327-6283-4BE8-81E1-F71A5E676B78.png')";
+
+function formatTaiwanTime(value) {
+  if (!value) return "尚未設定";
+
+  return new Intl.DateTimeFormat("zh-TW", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date(value));
+}
+
 function getFee(category, type, runs) {
   const count = Number(runs);
 
@@ -27,7 +44,10 @@ function getFee(category, type, runs) {
 
   if (category === "高級副本") {
     if (count === 1) {
-      return { text: "玩家自行負擔門票，代打免費", color: "#42e69a" };
+      return {
+        text: "玩家自行負擔門票，代打免費",
+        color: "#42e69a",
+      };
     }
     return { text: `紅果 × ${count - 1}`, color: "#ff6262" };
   }
@@ -48,6 +68,10 @@ function getFee(category, type, runs) {
 }
 
 export default function Home() {
+  const [service, setService] = useState(null);
+  const [serviceLoading, setServiceLoading] = useState(true);
+  const [serviceError, setServiceError] = useState("");
+
   const [playerId, setPlayerId] = useState("");
   const [category, setCategory] = useState("一般副本");
   const [orderType, setOrderType] = useState("火焰");
@@ -61,9 +85,39 @@ export default function Home() {
   const [lookupError, setLookupError] = useState("");
 
   const maxRuns =
-    category === "高級副本" ? 4 : category === "地牢" ? 2 : 5;
+    category === "高級副本" ? 4 :
+    category === "地牢" ? 2 : 5;
 
   const fee = getFee(category, orderType, runs);
+
+  async function loadServiceStatus() {
+    try {
+      const response = await fetch("/api/service", {
+        cache: "no-store",
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "無法讀取服務狀態");
+      }
+
+      setService(data);
+      setServiceError("");
+    } catch (error) {
+      setServiceError(error.message || "無法讀取服務狀態");
+    } finally {
+      setServiceLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadServiceStatus();
+
+    const timer = setInterval(loadServiceStatus, 15000);
+
+    return () => clearInterval(timer);
+  }, []);
 
   function changeCategory(value) {
     setCategory(value);
@@ -87,26 +141,31 @@ export default function Home() {
     setLoading(true);
 
     try {
-      const newTrackingToken = crypto.randomUUID();
-
-      const { error } = await supabase.from("orders").insert({
-        player_id: playerId.trim(),
-        order_category: category,
-        order_type: orderType,
-        runs: Number(runs),
-        tracking_token: newTrackingToken,
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          playerId: playerId.trim(),
+          orderCategory: category,
+          orderType,
+          runs: Number(runs),
+          trackingToken: crypto.randomUUID(),
+        }),
       });
 
-      if (error) {
-        console.error(error);
-        alert("送單失敗，請稍後再試。");
+      const result = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 503) {
+          await loadServiceStatus();
+        }
+
+        alert(result.error || "送單失敗，請稍後再試。");
         return;
       }
 
       alert(
-        "訂單成功送出！目前狀態：待審核。\n\n你的專屬訂單查詢碼：\n" +
-          newTrackingToken +
-          "\n\n請保存這組查詢碼，之後查詢進度會用到。"
+        "訂單成功送出！目前狀態：待審核。\\n\\n請保存你的專屬訂單查詢碼。"
       );
 
       setPlayerId("");
@@ -114,6 +173,9 @@ export default function Home() {
       setOrderType("火焰");
       setRuns("1");
       setAcceptedRules(false);
+    } catch (error) {
+      console.error(error);
+      alert("目前無法送出訂單，請稍後再試。");
     } finally {
       setLoading(false);
     }
@@ -159,11 +221,11 @@ export default function Home() {
   const inputStyle = {
     width: "100%",
     padding: "13px",
-    border: "1px solid #315b50",
+    border: "1px solid #8064ad",
     borderRadius: "10px",
     marginTop: "8px",
     fontSize: "16px",
-    background: "#101c1a",
+    background: "#17132b",
     color: "#ffffff",
     boxSizing: "border-box",
   };
@@ -172,30 +234,176 @@ export default function Home() {
     display: "block",
     fontWeight: "bold",
     marginTop: "19px",
-    color: "#b9f5d7",
+    color: "#e5d6ff",
   };
 
   const panelStyle = {
-    background: "rgba(7, 19, 17, 0.91)",
-    border: "1px solid rgba(92, 255, 176, 0.35)",
+    background: "rgba(12, 8, 30, 0.82)",
+    border: "1px solid rgba(190, 150, 255, 0.55)",
     borderRadius: "15px",
     padding: "18px",
     marginTop: "20px",
-    boxShadow: "0 0 18px rgba(40, 255, 150, 0.08)",
   };
+
+  const pageStyle = {
+    minHeight: "100vh",
+    padding: "22px 14px 40px",
+    backgroundImage:
+      `linear-gradient(rgba(10, 5, 25, 0.25), rgba(10, 5, 25, 0.55)), ${backgroundImage}`,
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    backgroundAttachment: "fixed",
+    fontFamily: "Arial, sans-serif",
+    color: "#ffffff",
+  };
+
+  // 尚在讀取服務狀態時，不顯示送單頁面
+  if (serviceLoading) {
+    return (
+      <main style={pageStyle}>
+        <div style={{ ...panelStyle, maxWidth: "540px", margin: "100px auto" }}>
+          <h1 style={{ color: "#e1c5ff" }}>GRAND LINE PLAYER COMMUNITY</h1>
+          <p>正在確認全站服務狀態，請稍候……</p>
+        </div>
+      </main>
+    );
+  }
+
+  // 無法確認服務狀態時，採取保守方式，不開放送單
+  if (serviceError || !service) {
+    return (
+      <main style={pageStyle}>
+        <div style={{ ...panelStyle, maxWidth: "540px", margin: "70px auto" }}>
+          <h1 style={{ color: "#e1c5ff" }}>系統暫時無法連線</h1>
+          <p>目前無法確認服務狀態，暫時不開放新訂單。</p>
+          <p style={{ color: "#ff9aaa" }}>{serviceError}</p>
+          <button
+            onClick={loadServiceStatus}
+            style={{ ...inputStyle, cursor: "pointer" }}
+          >
+            重新確認
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  // 維護模式：整個客戶端只顯示維護公告
+  if (service.isPaused) {
+    return (
+      <main style={pageStyle}>
+        <div style={{ maxWidth: "540px", margin: "65px auto" }}>
+          <div
+            style={{
+              textAlign: "center",
+              fontSize: "12px",
+              letterSpacing: "4px",
+              color: "#e5d2ff",
+            }}
+          >
+            GRAND LINE PLAYER COMMUNITY
+          </div>
+
+          <section
+            style={{
+              ...panelStyle,
+              marginTop: "25px",
+              padding: "25px 20px",
+              textAlign: "center",
+              boxShadow: "0 0 35px rgba(150, 90, 255, 0.25)",
+            }}
+          >
+            <div style={{ fontSize: "48px", marginBottom: "12px" }}>
+              🌙
+            </div>
+
+            <h1
+              style={{
+                color: "#ead4ff",
+                fontSize: "27px",
+                textShadow: "0 0 15px rgba(190,130,255,.5)",
+              }}
+            >
+              暫停服務中
+            </h1>
+
+            <div
+              style={{
+                border: "1px solid #ff617b",
+                background: "rgba(120, 15, 45, 0.35)",
+                color: "#ff9bad",
+                padding: "14px",
+                borderRadius: "10px",
+                fontWeight: "bold",
+                margin: "20px 0",
+              }}
+            >
+              ● 目前暫停接受新訂單
+            </div>
+
+            <h2 style={{ color: "#e5d2ff", fontSize: "19px" }}>
+              維護公告
+            </h2>
+
+            <div
+              style={{
+                background: "rgba(15, 10, 35, 0.7)",
+                border: "1px solid #8064ad",
+                borderRadius: "10px",
+                padding: "16px",
+                lineHeight: "1.8",
+                overflowWrap: "anywhere",
+              }}
+            >
+              {service.reason || "系統維護中，暫停接受新訂單。"}
+            </div>
+
+            <h2 style={{ color: "#e5d2ff", fontSize: "18px", marginTop: "25px" }}>
+              預計恢復時間
+            </h2>
+
+            <p
+              style={{
+                color: "#d6adff",
+                fontSize: "19px",
+                fontWeight: "bold",
+                lineHeight: "1.7",
+              }}
+            >
+              {service.reopenAt
+                ? formatTaiwanTime(service.reopenAt)
+                : "尚未設定，請等待管理員公告"}
+            </p>
+
+            <p style={{ color: "#c9bddb", fontSize: "13px", lineHeight: "1.8" }}>
+              目前網站暫停服務，訂單提交及查詢入口暫時關閉。
+              服務恢復後即可重新使用，感謝你的耐心等候。
+            </p>
+
+            <div
+              style={{
+                marginTop: "25px",
+                padding: "12px",
+                borderTop: "1px solid rgba(190,150,255,.35)",
+                color: "#bca8d7",
+                fontSize: "12px",
+              }}
+            >
+              GRAND LINE PLAYER COMMUNITY
+              <br />
+              SERVICE TEMPORARILY UNAVAILABLE
+            </div>
+          </section>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main
       style={{
-        minHeight: "100vh",
-        padding: "18px 12px 35px",
-        backgroundImage:
-          "linear-gradient(rgba(2,10,9,0.25), rgba(2,10,9,0.45)), url('/F8CA1BAD-66C0-48C4-9824-55F571C49A84.png')",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundAttachment: "fixed",
-        fontFamily: "Arial, sans-serif",
-        color: "#ffffff",
+        ...pageStyle,
+        paddingTop: "18px",
       }}
     >
       <div style={{ maxWidth: "540px", margin: "0 auto" }}>
@@ -203,56 +411,42 @@ export default function Home() {
           style={{
             textAlign: "center",
             fontSize: "12px",
-            color: "#ff7777",
+            color: "#ffaaaa",
             padding: "8px",
-            background: "rgba(30,10,10,0.85)",
-            border: "1px solid #a83e3e",
+            background: "rgba(35,10,30,0.82)",
+            border: "1px solid #a83e70",
             borderRadius: "8px",
           }}
         >
-          網站更新公告｜訂單水果規則已調整，送單前請先閱讀最新規則及確認同意。
+          網站公告｜送單前請先閱讀最新水果規則及確認同意。
         </div>
 
         <div
           style={{
-            background: "rgba(5, 16, 14, 0.94)",
-            border: "1px solid rgba(92,255,176,0.45)",
+            ...panelStyle,
+            background: "rgba(12, 8, 30, 0.86)",
+            border: "1px solid rgba(190,150,255,.55)",
             borderRadius: "20px",
             padding: "22px",
-            marginTop: "14px",
-            boxShadow: "0 0 30px rgba(0,255,140,0.12)",
           }}
         >
           <header style={{ textAlign: "center" }}>
-            <div
-              style={{
-                fontSize: "12px",
-                color: "#70eeb0",
-                letterSpacing: "4px",
-              }}
-            >
+            <div style={{ fontSize: "12px", color: "#d6adff", letterSpacing: "4px" }}>
               GRAND LINE
             </div>
 
-            <h1
-              style={{
-                fontSize: "25px",
-                color: "#8bffc2",
-                margin: "8px 0",
-                textShadow: "0 0 12px rgba(70,255,160,0.45)",
-              }}
-            >
+            <h1 style={{ fontSize: "25px", color: "#e1c5ff", margin: "8px 0" }}>
               GRAND LINE PLAYER COMMUNITY
             </h1>
 
-            <p style={{ color: "#b7cfc5", fontSize: "14px" }}>
+            <p style={{ color: "#d0c1e5", fontSize: "14px" }}>
               玩家副本接單系統
             </p>
           </header>
 
-          <hr style={{ borderColor: "#315b50", margin: "20px 0" }} />
+          <hr style={{ borderColor: "#8064ad", margin: "20px 0" }} />
 
-          <h2 style={{ color: "#8bffc2", fontSize: "21px" }}>
+          <h2 style={{ color: "#e1c5ff", fontSize: "21px" }}>
             玩家提交訂單
           </h2>
 
@@ -272,9 +466,7 @@ export default function Home() {
               onChange={(e) => changeCategory(e.target.value)}
             >
               {Object.keys(dungeonOptions).map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
+                <option key={item} value={item}>{item}</option>
               ))}
             </select>
 
@@ -287,9 +479,7 @@ export default function Home() {
               onChange={(e) => setOrderType(e.target.value)}
             >
               {dungeonOptions[category].map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
+                <option key={item} value={item}>{item}</option>
               ))}
             </select>
 
@@ -300,14 +490,12 @@ export default function Home() {
               onChange={(e) => setRuns(e.target.value)}
             >
               {Array.from({ length: maxRuns }, (_, i) => i + 1).map((n) => (
-                <option key={n} value={n}>
-                  {n} 次
-                </option>
+                <option key={n} value={n}>{n} 次</option>
               ))}
             </select>
 
             <div style={panelStyle}>
-              <div style={{ color: "#b9f5d7", fontWeight: "bold" }}>
+              <div style={{ color: "#e5d2ff", fontWeight: "bold" }}>
                 本次訂單水果費用
               </div>
               <div
@@ -326,19 +514,12 @@ export default function Home() {
               style={{
                 marginTop: "22px",
                 padding: "14px",
-                border: "1px solid #ff6262",
+                border: "1px solid #ff617b",
                 borderRadius: "10px",
-                background: "rgba(65, 12, 12, 0.5)",
+                background: "rgba(65, 12, 35, 0.5)",
               }}
             >
-              <div
-                style={{
-                  color: "#ff6262",
-                  fontWeight: "bold",
-                  fontSize: "18px",
-                  textAlign: "center",
-                }}
-              >
+              <div style={{ color: "#ff8298", fontWeight: "bold", fontSize: "18px", textAlign: "center" }}>
                 先給水果才會帶
               </div>
 
@@ -372,8 +553,7 @@ export default function Home() {
                 padding: "15px",
                 border: "none",
                 borderRadius: "10px",
-                background:
-                  loading || !acceptedRules ? "#52645c" : "#19b96c",
+                background: loading || !acceptedRules ? "#52645c" : "#8b4bd6",
                 color: "#ffffff",
                 fontSize: "17px",
                 fontWeight: "bold",
@@ -384,20 +564,13 @@ export default function Home() {
             </button>
           </form>
 
-          <p
-            style={{
-              color: "#a9c2b7",
-              fontSize: "12px",
-              lineHeight: "1.7",
-              marginTop: "13px",
-            }}
-          >
+          <p style={{ color: "#c9bddb", fontSize: "12px", lineHeight: "1.7", marginTop: "13px" }}>
             訂單送出後將進入待審核，請保存專屬查詢碼。
           </p>
 
-          <hr style={{ borderColor: "#315b50", margin: "24px 0" }} />
+          <hr style={{ borderColor: "#8064ad", margin: "24px 0" }} />
 
-          <h2 style={{ color: "#8bffc2", fontSize: "20px" }}>
+          <h2 style={{ color: "#e1c5ff", fontSize: "20px" }}>
             訂單進度查詢
           </h2>
 
@@ -417,10 +590,10 @@ export default function Home() {
                 width: "100%",
                 marginTop: "15px",
                 padding: "13px",
-                border: "1px solid #52e99c",
+                border: "1px solid #c49aff",
                 borderRadius: "10px",
-                background: "#123b2b",
-                color: "#aaffd0",
+                background: "#39205b",
+                color: "#ead7ff",
                 fontSize: "16px",
                 fontWeight: "bold",
               }}
@@ -430,25 +603,21 @@ export default function Home() {
           </form>
 
           {lookupError && (
-            <p style={{ color: "#ff7777", marginTop: "15px" }}>
+            <p style={{ color: "#ff8298", marginTop: "15px" }}>
               {lookupError}
             </p>
           )}
 
           {lookupResult && (
             <div style={panelStyle}>
-              <h3 style={{ color: "#8bffc2", marginTop: 0 }}>
+              <h3 style={{ color: "#e1c5ff", marginTop: 0 }}>
                 訂單查詢結果
               </h3>
-
               <p>玩家 ID：{lookupResult.player_id}</p>
               <p>分類：{lookupResult.order_category}</p>
               <p>項目：{lookupResult.order_type}</p>
               <p>次數：{lookupResult.runs}</p>
-              <p>
-                狀態：
-                {statusNames[lookupResult.status] || lookupResult.status}
-              </p>
+              <p>狀態：{statusNames[lookupResult.status] || lookupResult.status}</p>
               <p>
                 建立時間：
                 {lookupResult.created_at
@@ -458,14 +627,7 @@ export default function Home() {
             </div>
           )}
 
-          <p
-            style={{
-              color: "#91a99e",
-              fontSize: "12px",
-              textAlign: "center",
-              marginTop: "25px",
-            }}
-          >
+          <p style={{ color: "#c9bddb", fontSize: "12px", textAlign: "center", marginTop: "25px" }}>
             請妥善保管你的專屬查詢碼，不要分享給其他人。
           </p>
         </div>
